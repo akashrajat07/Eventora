@@ -1,3 +1,4 @@
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -11,25 +12,43 @@ const bookingRoutes = require('./routes/bookings');
 
 const app = express();
 
-if (process.env.NODE_ENV !== "production") {
-  const dns = require("node:dns");
-  dns.setServers(["8.8.8.8", "8.8.4.4"]);
-}
-
-
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// Routes
+// Health Check
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'EVENTORA Backend is running!',
+    status: 'Live'
+  });
+});
+
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
 
 // Database Connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/eventora')
-  .then(() => console.log('MongoDB Connected'))
-  .catch(err => console.error('MongoDB Connection Error:', err));
+const MONGODB_URI = process.env.MONGODB_URI;
 
+if (!MONGODB_URI) {
+  console.error('MONGODB_URI is missing in environment variables');
+  process.exit(1);
+}
+
+mongoose.connect(MONGODB_URI)
+  .then(() => {
+    console.log('MongoDB Connected Successfully');
+  })
+  .catch((err) => {
+    console.error('MongoDB Connection Error:', err.message);
+  });
+
+// Server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+app.listen(PORT, () => {
+  console.log(`EVENTORA Server running on port ${PORT}`);
+});
