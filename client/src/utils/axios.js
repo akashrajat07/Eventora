@@ -1,7 +1,8 @@
+
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'https://eventora-1rno.onrender.com/api',
+    baseURL: 'https://eventora-6jzc.onrender.com/api',
 });
 
 api.interceptors.request.use((config) => {
